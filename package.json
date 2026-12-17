@@ -1,0 +1,50 @@
+{
+  "name": "veilbid",
+  "version": "1.0.0",
+  "description": "VeilBid: Confidential Sealed-Bid Launchpad & Institutional Dark Pool on BNB Chain (Zama FHEVM + ERC-7984)",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:ts": "tsc --project tsconfig.json --noEmit",
+    "chain": "hardhat node --network hardhatMainnet",
+    "clean": "rimraf ./artifacts ./cache ./coverage ./dist ./ignition/deployments ./*.tsbuildinfo",
+    "compile": "hardhat build",
+    "deploy:local": "hardhat run scripts/deploy-bsc-testnet.ts --network hardhatMainnet",
+    "deploy:bscTestnet": "hardhat run scripts/deploy-bsc-testnet.ts --network bscTestnet",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "lint": "npm run lint:ts && npm run prettier:check",
+    "lint:ts": "eslint .",
+    "prettier:check": "prettier --check \"**/*.{js,json,md,ts,yml}\"",
+    "prettier:write": "prettier --write \"**/*.{js,json,md,ts,yml}\"",
+    "test": "hardhat test",
+    "test:coverage": "hardhat test --coverage",
+    "verify:bscTestnet": "hardhat verify --network bscTestnet"
+  },
+  "dependencies": {
+    "@fhevm/solidity": "^0.14.9",
+    "@openzeppelin/contracts": "^5.1.0",
+    "encrypted-types": "^0.0.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fhevm/hardhat-plugin-v3": "^0.14.1",
+    "@fhevm/sdk": "^0.14.9",
+    "@nomicfoundation/hardhat-ignition": "^3.1.9",
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.7",
+    "@types/node": "^22.20.5",
+    "eslint": "^10.13.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.13.0",
+    "hardhat": "^3.20.0",
+    "prettier": "^3.9.10",
+    "rimraf": "^6.1.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.0",
+    "viem": "2.55.19"
+  },
+  "overrides": {
+    "ws@>=8.0.0 <8.23.0": "^8.23.0"
+  }
+}
