@@ -18,6 +18,17 @@ async function main() {
 
   console.log(`Deploying VeilBid on chainId=${chainId} with deployer=${deployer.account.address}`);
 
+  // Hardhat 3 viem write calls may return a hash, a transaction object, or a mined receipt.
+  const waitTx = async (res: unknown) => {
+    if (res && typeof res === 'object' && 'blockNumber' in res) return res; // already a receipt
+    const hash = (typeof res === 'string' ? res : (res as { hash?: string })?.hash) as `0x${string}` | undefined;
+    if (!hash) throw new Error(`Unexpected write result: ${String(res)}`);
+    const receipt = await publicClient.waitForTransactionReceipt({ hash });
+    if (receipt.status !== 'success') throw new Error(`Transaction reverted: ${hash}`);
+    return receipt;
+  };
+
+  const startBlock = await publicClient.getBlockNumber();
   const launchpad = await viem.deployContract('VeilBidLaunchpad');
   console.log(`VeilBidLaunchpad deployed at: ${launchpad.address}`);
 
@@ -51,22 +62,14 @@ async function main() {
   }
 
   // Mint initial confidential token supply & approve VeilBidLaunchpad as ERC-7984 operator
-  await (
-    await cNova.write.mint([deployer.account.address, 500_000n * LOT_SIZE], { account: deployer.account })
-  );
-  await (
-    await cNova.write.setOperator([launchpad.address, FAR_FUTURE], { account: deployer.account })
-  );
+  await waitTx(await cNova.write.mint([deployer.account.address, 500_000n * LOT_SIZE], { account: deployer.account }));
+  await waitTx(await cNova.write.setOperator([launchpad.address, FAR_FUTURE], { account: deployer.account }));
 
-  await (
-    await cBscx.write.mint([deployer.account.address, 250_000n * LOT_SIZE], { account: deployer.account })
-  );
-  await (
-    await cBscx.write.setOperator([launchpad.address, FAR_FUTURE], { account: deployer.account })
-  );
+  await waitTx(await cBscx.write.mint([deployer.account.address, 250_000n * LOT_SIZE], { account: deployer.account }));
+  await waitTx(await cBscx.write.setOperator([launchpad.address, FAR_FUTURE], { account: deployer.account }));
 
   // Seed Auction #0: Public Sealed-Bid Launchpad (7 days duration, earlyCloseAllowed=true for live demos)
-  await launchpad.write.createAuction(
+  const createAuction0Hash = await launchpad.write.createAuction(
     [
       {
         saleToken: cNova.address,
@@ -74,7 +77,7 @@ async function main() {
         name: 'Nova Protocol Genesis Launch',
         symbol: 'cNOVA',
         metadataURI: 'https://veilbid.xyz/launches/nova-genesis',
-        totalLots: 100_000n,
+        totalLots: 45_000n,
         lotSize: LOT_SIZE,
         maxLotsPerBid: 25_000n,
         minPrice: 1_000_000n, // $1.00 cUSDC
@@ -87,9 +90,10 @@ async function main() {
     ],
     { account: deployer.account },
   );
+  await waitTx(createAuction0Hash);
 
   // Seed Auction #1: Institutional Dark Pool OTC Block
-  await launchpad.write.createAuction(
+  const createAuction1Hash = await launchpad.write.createAuction(
     [
       {
         saleToken: cBscx.address,
@@ -110,13 +114,17 @@ async function main() {
     ],
     { account: deployer.account },
   );
+  await waitTx(createAuction1Hash);
 
   // Allowlist deployer on Dark Pool #1 for immediate demo testing
-  await launchpad.write.setAllowlist([1n, [deployer.account.address], true], { account: deployer.account });
+  await waitTx(
+    await launchpad.write.setAllowlist([1n, [deployer.account.address], true], { account: deployer.account }),
+  );
 
   const deploymentRecord = {
     chainId,
     deployedAt: new Date().toISOString(),
+    deployBlock: Number(startBlock),
     launchpad: launchpad.address,
     paymentToken: paymentTokenAddress,
     usdcMock: chainId === 97 ? BSC_TESTNET_USDC : null,

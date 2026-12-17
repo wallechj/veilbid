@@ -3,6 +3,7 @@ import { AuctionWorkspace } from './components/AuctionWorkspace';
 import { ArchitectureView } from './components/ArchitectureView';
 import { CreateAuctionView } from './components/CreateAuctionView';
 import { CusdcVaultView } from './components/CusdcVaultView';
+import { TestnetWorkspace } from './components/TestnetWorkspace';
 import { Navbar, type AppMode, type NavTab } from './components/Navbar';
 import { createInitialSandboxAuctions, type SimulatedAuction } from './lib/fheSimulator';
 
@@ -32,7 +33,11 @@ export function App() {
     <div className="min-h-screen bg-[#0a0b0d] text-[#f4f5f7]">
       <Navbar activeTab={activeTab} onTabChange={setActiveTab} mode={mode} onModeChange={setMode} />
 
-      {activeTab === 'auctions' && (
+      {activeTab === 'auctions' && mode === 'testnet' && (
+        <TestnetWorkspace selectedId={selectedId} onSelectAuction={setSelectedId} />
+      )}
+
+      {activeTab === 'auctions' && mode === 'sandbox' && (
         <AuctionWorkspace
           mode={mode}
           auctions={auctions}

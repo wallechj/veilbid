@@ -1,119 +1,119 @@
 1
-00:00:03,550 --> 00:00:12,100
+00:00:00,500 --> 00:00:11,850
 Hi judges — this is VeilBid: a confidential sealed-bid token launchpad & institutional dark pool on BNB Smart Chain, powered by Zama FHEVM and ERC-7984.
 
 2
-00:00:12,150 --> 00:00:14,510
+00:00:12,070 --> 00:00:14,180
 On public chains, token launches break.
 
 3
-00:00:14,560 --> 00:00:18,680
+00:00:14,400 --> 00:00:18,270
 Limit prices sit in the mempool, for MEV bots to snipe by one tick.
 
 4
-00:00:18,730 --> 00:00:24,090
+00:00:18,490 --> 00:00:23,600
 Commit-reveal still leaks deposit amounts on-chain, and invites selective non-reveal griefing.
 
 5
-00:00:24,140 --> 00:00:28,660
+00:00:23,820 --> 00:00:28,090
 And revealing losing bids exposes institutional demand curves to every competitor.
 
 6
-00:00:29,260 --> 00:00:33,060
+00:00:28,890 --> 00:00:32,440
 With VeilBid, bidders simply pick a price tier and a lot size.
 
 7
-00:00:33,110 --> 00:00:43,850
+00:00:32,660 --> 00:00:43,150
 Both are encrypted in the browser as 8-bit and 64-bit ciphertexts, and confidential cUSDC escrow is locked atomically in one transaction — no reveal phase, no deposit leak.
 
 8
-00:00:43,900 --> 00:00:50,580
+00:00:43,370 --> 00:00:49,800
 Every bid updates all 8 encrypted price buckets with uniform homomorphic work — so gas never reveals which tier you chose.
 
 9
-00:00:50,630 --> 00:00:54,670
-Here's the public chain view: every order is just an opaque ciphertext handle.
+00:00:50,020 --> 00:00:54,410
+Here's the public BscScan view: every order is just an opaque ciphertext handle.
 
 10
-00:00:54,720 --> 00:00:58,560
+00:00:54,630 --> 00:00:58,220
 Now I switch to my authorized, EIP-712 decrypted view.
 
 11
-00:00:58,610 --> 00:01:04,950
+00:00:58,440 --> 00:01:04,530
 Only my own bid decrypts — Tick 4, $2.00, 15,000 cNOVA. Every competitor stays encrypted.
 
 12
-00:01:05,550 --> 00:01:15,090
-computeClearing runs an O(T) downward homomorphic sweep over encrypted demand buckets, and marks only 4 aggregate handles as publicly decryptable.
+00:01:05,330 --> 00:01:14,620
+`computeClearing` runs an O(T) downward homomorphic sweep over encrypted demand buckets, and marks only 4 aggregate handles as publicly decryptable.
 
 13
-00:01:15,140 --> 00:01:22,080
-finalizeClearing verifies the Zama KMS threshold signatures on-chain via FHE.checkSignatures.
+00:01:14,840 --> 00:01:24,270
+`finalizeClearing` fetches the Zama KMS threshold decryption proof for those 4 handles, and verifies the signatures on-chain via `FHE.checkSignatures`.
 
 14
-00:01:22,130 --> 00:01:26,030
+00:01:24,490 --> 00:01:28,140
 The ladder now locks a uniform clearing price of $1.75 cUSDC.
 
 15
-00:01:26,080 --> 00:01:32,540
+00:01:28,360 --> 00:01:34,570
 Every tier above fills 100%, and the clearing tier fills pro-rata at 83.33%.
 
 16
-00:01:32,590 --> 00:01:35,470
+00:01:34,790 --> 00:01:37,420
 Every losing bucket below stays encrypted forever.
 
 17
-00:01:35,520 --> 00:01:37,140
+00:01:37,640 --> 00:01:39,010
 Now — the branchless claim.
 
 18
-00:01:37,190 --> 00:01:43,150
-Winners, pro-rata bidders and losers all execute the exact same path, using FHE.select.
+00:01:39,230 --> 00:01:44,940
+Winners, pro-rata bidders and losers all execute the exact same path, using `FHE.select`.
 
 19
-00:01:43,200 --> 00:01:49,600
+00:01:45,160 --> 00:01:51,310
 I receive 15,000 cNOVA, plus an automatic $3,750 price-improvement refund.
 
 20
-00:01:49,650 --> 00:01:56,230
+00:01:52,930 --> 00:01:59,260
 After the issuer sweeps the exact rounding dust, the public view shows the same thing for everyone: Claimed (amount hidden).
 
 21
-00:01:56,830 --> 00:02:06,430
-VeilBid plugs directly into Zama's official BSC Testnet USDCMock & cUSDCMock contracts, via useShield and confidential operator approvals.
+00:02:02,460 --> 00:02:11,810
+VeilBid plugs directly into Zama's official BSC Testnet USDCMock & cUSDCMock contracts, via `useShield` and confidential operator approvals.
 
 22
-00:02:06,480 --> 00:02:09,540
+00:02:13,630 --> 00:02:16,440
 Institutional dark pools are allowlisted out of the box.
 
 23
-00:02:09,590 --> 00:02:14,390
+00:02:16,660 --> 00:02:21,210
 And every ciphertext has explicit ACL scoping — as this disclosure matrix shows.
 
 24
-00:02:14,440 --> 00:02:17,160
+00:02:21,430 --> 00:02:23,900
 Under the hood, the contracts are mainnet-hardened.
 
 25
-00:02:17,210 --> 00:02:27,570
+00:02:24,120 --> 00:02:34,230
 We homomorphically verify actualTransferred == deposit to block zero-balance free bids, and clamp adversarial ciphertexts before multiplication to prevent 64-bit overflow.
 
 26
-00:02:27,620 --> 00:02:31,320
+00:02:34,450 --> 00:02:37,900
 And exact rounding-dust sweeping guarantees 100% solvency.
 
 27
-00:02:31,920 --> 00:02:40,200
-Because VeilBidLaunchpad inherits ZamaMultiChainConfig, moving from BSC Testnet to BNB Chain Mainnet is a single config change.
+00:02:38,700 --> 00:02:46,730
+Because `VeilBidLaunchpad` inherits ZamaMultiChainConfig, moving from BSC Testnet to BNB Chain Mainnet is a single config change.
 
 28
-00:02:40,250 --> 00:02:44,770
+00:02:46,950 --> 00:02:51,220
 6 of 6 FHEVM test suites pass, with zero build errors.
 
 29
-00:02:44,820 --> 00:02:49,580
+00:02:51,440 --> 00:02:55,950
 Try the live app and explore the full open-source code — links are in our HackQuest submission.
 
 30
-00:02:49,630 --> 00:02:50,330
+00:02:56,170 --> 00:02:56,620
 Thank you!

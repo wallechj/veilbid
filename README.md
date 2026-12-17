@@ -4,7 +4,7 @@
 
 Built for the **BNB Privacy Hackathon (Zama Track)** / **Zama Developer Program Mainnet Season 6**.
 
-**Demo video (2:52, 1080p):** [`submission/VeilBid_Demo_2m52.mp4`](submission/VeilBid_Demo_2m52.mp4) · **Repo:** https://github.com/wallechj/veilbid
+**Demo video (2:58, 1080p, recorded live on BSC Testnet):** [`submission/VeilBid_Demo_2m58.mp4`](submission/VeilBid_Demo_2m58.mp4) · **Repo:** https://github.com/wallechj/veilbid
 
 ---
 
